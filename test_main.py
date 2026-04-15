@@ -1,112 +1,192 @@
+import pytest
+
 from main import BooksCollector
+
 
 class TestBooksCollector:
 
-    # ПЕРЕПИСАТЬ ТЕСТЫ С ПАРАМЕТРИЗАЦИЕЙ
-
-    # Добавлние двух книг
-    def test_add_new_book_add_two_books(self):
+    def test_add_new_book_add_one_book(self):
         collector = BooksCollector()
 
-        collector.add_new_book('Гордость и предубеждение и зомби')
-        collector.add_new_book('Что делать, если ваш кот хочет вас убить')
+        book = "Книга"
+        collector.add_new_book(book)
 
-        assert len(collector.get_books_genre()) == 2
+        assert len(collector.get_books_genre()) == 1
 
-    # Устанавливаем жанр книги
-    def test_set_book_genre_set_scary_genre(self):
-        pass
 
-    # Получаем жанр книги по её названию
-    def test_get_book_genre_get_scary_genre(self):
+    def test_add_new_book_add_dublicate(self):
         collector = BooksCollector()
 
-        collector.add_new_book('Гордость и предубеждение и зомби')
-        collector.add_new_book('Что делать, если ваш кот хочет вас убить')
+        book = "Уникальная книга"
+        collector.add_new_book(book)
+        collector.add_new_book(book)
 
-        collector.set_book_genre('Гордость и предубеждение и зомби', 'Ужасы')
+        assert len(collector.get_books_genre()) == 1
 
-        assert collector.get_book_genre('Гордость и предубеждение и зомби') == 'Ужасы'
 
-    # Получение списка книг по жанру
-    def test_get_books_with_specific_genre_get_scary_genre(self):
+    @pytest.mark.parametrize(
+        "book", ["", "Очень длинное название длинной в 40+ символов"]
+    )
+    def test_add_new_book_zero_lenth_and_more_than_40_lenth(self, book):
         collector = BooksCollector()
 
-        collector.add_new_book('Гордость и предубеждение и зомби')
-        collector.add_new_book('Что делать, если ваш кот хочет вас убить')
+        collector.add_new_book(book)
 
-        collector.set_book_genre('Гордость и предубеждение и зомби', 'Ужасы')
+        assert len(collector.get_books_genre()) == 0
 
-        scary_list = ['Гордость и предубеждение и зомби']
 
-        assert collector.get_books_with_specific_genre('Ужасы') == scary_list
+    @pytest.mark.parametrize(
+        "book, genre",
+        [
+            ("Книга 1", "Фантастика"),
+            ("Книга 2", "Ужасы"),
+            ("Книга 3", "Детективы"),
+            ("Книга 4", "Мультфильмы"),
+            ("Книга 5", "Комедии"),
+        ],
+    )
+    def test_get_book_genre_get_scary_genre(self, book, genre):
+        collector = BooksCollector()
 
-    # Получение словаря books_genre
+        collector.add_new_book(book)
+        collector.set_book_genre(book, genre)
+
+        assert collector.get_book_genre(book) == genre
+
+
+    @pytest.mark.parametrize("genre, expected_books", [
+        ("Ужасы", ["Книга ужасов 1", "Книга ужасов 2"]),
+        ("Фантастика", ["Фантастическая книга"]),
+        ("Комедии", []),
+    ])
+    def test_get_books_with_specific_genre(self, genre, expected_books):
+        collector = BooksCollector()
+
+        collector.add_new_book("Книга ужасов 1")
+        collector.add_new_book("Книга ужасов 2")
+        collector.add_new_book("Фантастическая книга")
+
+        collector.set_book_genre("Книга ужасов 1", "Ужасы")
+        collector.set_book_genre("Книга ужасов 2", "Ужасы")
+        collector.set_book_genre("Фантастическая книга", "Фантастика")
+
+        result = collector.get_books_with_specific_genre(genre)
+        
+        assert result == expected_books
+
+
+    def test_set_book_genre_invalid_genre(self):
+        collector = BooksCollector()
+
+        book = 'Книга'
+        genre = 'Неизвестный жанр'
+
+        collector.add_new_book(book)
+        collector.set_book_genre(book, genre)
+
+        assert collector.get_book_genre(book) == ''
+
+
     def test_get_books_genre(self):
         collector = BooksCollector()
 
-        collector.add_new_book('Гордость и предубеждение и зомби')
-        collector.add_new_book('Что делать, если ваш кот хочет вас убить')
+        books = {
+            "Книга 1": "Фантастика",
+            "Книга 2": "Ужасы",
+            "Книга 3": "Детективы",
+            "Книга 4": "Мультфильмы",
+            "Книга 5": "Комедии"
+        }
 
-        collector.set_book_genre('Гордость и предубеждение и зомби', 'Ужасы')
-        collector.set_book_genre('Что делать, если ваш кот хочет вас убить', 'Ужасы')
+        for key, value in books.items():
+            collector.add_new_book(key)
+            collector.set_book_genre(key, value)
 
-        books_genre = {'Гордость и предубеждение и зомби': 'Ужасы', 'Что делать, если ваш кот хочет вас убить': 'Ужасы'}
+        assert collector.get_books_genre() == books
 
-        assert collector.get_books_genre() == books_genre
 
-    # Получение списка книг для детей позитивный
     def test_get_books_for_children_positive(self):
         collector = BooksCollector()
 
-        collector.add_new_book('Гордость и предубеждение и зомби')
-        collector.add_new_book('Что делать, если ваш кот хочет вас убить')
-        collector.add_new_book('Гарри Поттер и камень автоматизации')
+        books = {
+            "Книга 1": "Фантастика",
+            "Книга 2": "Ужасы",
+            "Книга 3": "Детективы",
+            "Книга 4": "Мультфильмы",
+            "Книга 5": "Комедии"
+        }
 
-        collector.set_book_genre('Гордость и предубеждение и зомби', 'Ужасы')
-        collector.set_book_genre('Что делать, если ваш кот хочет вас убить', 'Детектив')
-        collector.set_book_genre('Гарри Поттер и камень автоматизации', 'Фантастика')
+        expected_result = ['Книга 1', 'Книга 4', 'Книга 5']
 
-        books_for_children = ['Гарри Поттер и камень автоматизации']
+        for key, value in books.items():
+            collector.add_new_book(key)
+            collector.set_book_genre(key, value)  
 
-        assert collector.get_books_for_children() == books_for_children
+        result = collector.get_books_for_children()
 
-    # Добавление книги в избранное
+        assert result == expected_result
+
+
     def test_add_book_in_favorites_add_two_books(self):
         collector = BooksCollector()
 
-        collector.add_new_book('Гордость и предубеждение и зомби')
-        collector.add_new_book('Что делать, если ваш кот хочет вас убить')
+        collector.add_new_book("Книга 1")
+        collector.add_new_book("Книга 2")
 
-        collector.add_book_in_favorites('Гордость и предубеждение и зомби')
-        collector.add_book_in_favorites('Что делать, если ваш кот хочет вас убить')
+        collector.add_book_in_favorites("Книга 1")
+        collector.add_book_in_favorites("Книга 2")
 
         assert len(collector.get_list_of_favorites_books()) == 2
 
-    # Получение списка избранных книг
+
+    def test_add_book_in_favorites_add_dublicate(self):
+        collector = BooksCollector()
+
+        collector.add_new_book("Книга 1")
+
+        collector.add_book_in_favorites("Книга 1")
+        collector.add_book_in_favorites("Книга 1")
+
+        assert len(collector.get_list_of_favorites_books()) == 1
+
+    
     def test_get_list_of_favorites_books(self):
         collector = BooksCollector()
 
-        collector.add_new_book('Гордость и предубеждение и зомби')
-        collector.add_new_book('Что делать, если ваш кот хочет вас убить')
+        collector.add_new_book("Книга 1")
+        collector.add_new_book("Книга 2")
 
-        collector.add_book_in_favorites('Гордость и предубеждение и зомби')
-        collector.add_book_in_favorites('Что делать, если ваш кот хочет вас убить')
+        collector.add_book_in_favorites("Книга 1")
+        collector.add_book_in_favorites("Книга 2")
 
-        favorite_books = ['Гордость и предубеждение и зомби', 'Что делать, если ваш кот хочет вас убить']
+        favorite_books = [
+            "Книга 1",
+            "Книга 2",
+        ]
 
         assert collector.get_list_of_favorites_books() == favorite_books
 
-    # Удаление книги из избранного
+
     def test_delete_book_from_favorites(self):
         collector = BooksCollector()
 
-        collector.add_new_book('Гордость и предубеждение и зомби')
-        collector.add_new_book('Что делать, если ваш кот хочет вас убить')
+        collector.add_new_book("Книга 1")
+        collector.add_new_book("Книга 2")
 
-        collector.add_book_in_favorites('Гордость и предубеждение и зомби')
-        collector.add_book_in_favorites('Что делать, если ваш кот хочет вас убить')
+        collector.add_book_in_favorites("Книга 1")
+        collector.add_book_in_favorites("Книга 2")
 
-        collector.delete_book_from_favorites('Гордость и предубеждение и зомби')
+        collector.delete_book_from_favorites("Книга 1")
+
+        assert len(collector.get_list_of_favorites_books()) == 1
+
+    def test_delete_book_from_favorites_none_book(self):
+        collector = BooksCollector()
+
+        collector.add_new_book("Книга 1")
+
+        collector.add_book_in_favorites("Книга 1")
+
+        collector.delete_book_from_favorites("Книга 2")
 
         assert len(collector.get_list_of_favorites_books()) == 1
